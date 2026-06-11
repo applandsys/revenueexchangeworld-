@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 
 class PublisherController extends Controller
@@ -64,5 +65,60 @@ class PublisherController extends Controller
         return redirect()
             ->route('manage.publishers')
             ->with('success', 'Publisher created successfully.');
+    }
+
+    public function update(Request $request, Publisher $publisher): RedirectResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'company_name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$publisher->user_id],
+            'phone_number' => ['nullable', 'string', 'max:50'],
+            'password' => ['nullable', 'string', 'min:8'],
+            'gam_type' => ['required', 'in:mcm,oao'],
+            'sites' => ['nullable', 'array'],
+            'sites.*' => ['nullable', 'string', 'max:255'],
+            'network_id' => ['nullable', 'string', 'max:255'],
+            'revenue_share' => ['required', 'numeric', 'min:0', 'max:100'],
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()
+                ->route('manage.publishers')
+                ->withErrors($validator, 'editPublisher'.$publisher->id)
+                ->withInput()
+                ->with('edit_publisher_id', $publisher->id);
+        }
+
+        $data = $validator->validated();
+        $sites = collect($data['sites'] ?? [])
+            ->filter()
+            ->values()
+            ->all();
+
+        DB::transaction(function () use ($publisher, $data, $sites): void {
+            $userData = [
+                'name' => $data['company_name'],
+                'email' => $data['email'],
+            ];
+
+            if (! empty($data['password'])) {
+                $userData['password'] = $data['password'];
+            }
+
+            $publisher->user->update($userData);
+
+            $publisher->update([
+                'company_name' => $data['company_name'],
+                'phone_number' => $data['phone_number'] ?? null,
+                'gam_type' => $data['gam_type'],
+                'sites' => $sites,
+                'network_id' => $data['network_id'] ?? null,
+                'revenue_share' => $data['revenue_share'],
+            ]);
+        });
+
+        return redirect()
+            ->route('manage.publishers')
+            ->with('success', 'Publisher updated successfully.');
     }
 }

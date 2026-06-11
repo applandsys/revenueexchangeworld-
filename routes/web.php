@@ -22,6 +22,9 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
     Route::post('/manage-publishers', [PublisherController::class, 'store'])
         ->name('manage.publishers.store');
 
+    Route::put('/manage-publishers/{publisher}', [PublisherController::class, 'update'])
+        ->name('manage.publishers.update');
+
     Route::get('/invoices/create', [InvoiceController::class, 'create'])
         ->name('invoices.create');
 

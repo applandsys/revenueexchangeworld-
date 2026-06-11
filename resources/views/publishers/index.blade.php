@@ -101,7 +101,7 @@
                                     <div class="dropdown-menu dropdown-menu-dark dropdown-menu-end publisher-actions-menu">
                                         <h6 class="dropdown-header text-white">Actions</h6>
 
-                                        <button type="button" class="dropdown-item">
+                                        <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#editPublisherModal-{{ $publisher->id }}">
                                             <i class="bi bi-pencil-square me-2"></i>
                                             Edit
                                         </button>
@@ -139,17 +139,20 @@
     </div>
 
     <style>
-        #addPublisherModal .modal-content {
+        #addPublisherModal .modal-content,
+        .edit-publisher-modal .modal-content {
             max-height: calc(100vh - 2rem);
         }
 
-        #addPublisherModal form {
+        #addPublisherModal form,
+        .edit-publisher-modal form {
             display: flex;
             flex-direction: column;
             min-height: 0;
         }
 
-        #addPublisherModal .modal-body {
+        #addPublisherModal .modal-body,
+        .edit-publisher-modal .modal-body {
             overflow-y: auto;
         }
 
@@ -291,10 +294,140 @@
         </div>
     </div>
 
-    @if ($errors->any())
+    @foreach($publishers as $publisher)
+        @php
+            $editErrorBag = 'editPublisher'.$publisher->id;
+            $editErrors = $errors->getBag($editErrorBag);
+            $useOldEditValues = session('edit_publisher_id') === $publisher->id;
+            $editSites = $useOldEditValues ? old('sites', []) : ($publisher->sites ?? []);
+        @endphp
+
+        <div class="modal fade edit-publisher-modal" id="editPublisherModal-{{ $publisher->id }}" tabindex="-1" aria-labelledby="editPublisherModalLabel-{{ $publisher->id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content bg-dark text-white border border-secondary">
+                    <form method="POST" action="{{ route('manage.publishers.update', $publisher) }}">
+                        @csrf
+                        @method('PUT')
+
+                        <div class="modal-header border-secondary">
+                            <div>
+                                <h5 class="modal-title" id="editPublisherModalLabel-{{ $publisher->id }}">Edit Publisher</h5>
+                                <p class="text-white-muted mb-0 small">Update publisher account and managed inventory details.</p>
+                            </div>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <label class="form-label d-block">GAM Account Type</label>
+                            <div class="row g-2 mb-2">
+                                <div class="col-sm-6">
+                                    <input type="radio" class="btn-check" name="gam_type" id="editGamMcm-{{ $publisher->id }}" value="mcm" @checked(($useOldEditValues ? old('gam_type') : $publisher->gam_type) === 'mcm')>
+                                    <label class="btn btn-outline-light w-100 text-start" for="editGamMcm-{{ $publisher->id }}">
+                                        <i class="bi bi-diagram-3 me-2"></i>
+                                        MCM
+                                        <span class="d-block small text-white-muted">Child Network ID</span>
+                                    </label>
+                                </div>
+
+                                <div class="col-sm-6">
+                                    <input type="radio" class="btn-check" name="gam_type" id="editGamOao-{{ $publisher->id }}" value="oao" @checked(($useOldEditValues ? old('gam_type') : $publisher->gam_type) === 'oao')>
+                                    <label class="btn btn-outline-light w-100 text-start" for="editGamOao-{{ $publisher->id }}">
+                                        <i class="bi bi-globe2 me-2"></i>
+                                        OAO
+                                        <span class="d-block small text-white-muted">Owned & Operated</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editCompanyName-{{ $publisher->id }}" class="form-label">Company Name <span class="text-danger">*</span></label>
+                                <input type="text" name="company_name" class="form-control {{ $editErrors->has('company_name') ? 'is-invalid' : '' }}" id="editCompanyName-{{ $publisher->id }}" value="{{ $useOldEditValues ? old('company_name') : $publisher->company_name }}" placeholder="PublisherCo">
+                                @if ($editErrors->has('company_name'))
+                                    <div class="invalid-feedback">{{ $editErrors->first('company_name') }}</div>
+                                @endif
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editPublisherEmail-{{ $publisher->id }}" class="form-label">Email <span class="text-danger">*</span></label>
+                                <input type="email" name="email" class="form-control {{ $editErrors->has('email') ? 'is-invalid' : '' }}" id="editPublisherEmail-{{ $publisher->id }}" value="{{ $useOldEditValues ? old('email') : $publisher->user->email }}" placeholder="contact@publisher.com">
+                                @if ($editErrors->has('email'))
+                                    <div class="invalid-feedback">{{ $editErrors->first('email') }}</div>
+                                @endif
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editPhoneNumber-{{ $publisher->id }}" class="form-label">Phone Number (Optional)</label>
+                                <input type="text" name="phone_number" class="form-control {{ $editErrors->has('phone_number') ? 'is-invalid' : '' }}" id="editPhoneNumber-{{ $publisher->id }}" value="{{ $useOldEditValues ? old('phone_number') : $publisher->phone_number }}" placeholder="+880123456789">
+                                @if ($editErrors->has('phone_number'))
+                                    <div class="invalid-feedback">{{ $editErrors->first('phone_number') }}</div>
+                                @endif
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editPublisherPassword-{{ $publisher->id }}" class="form-label">Password</label>
+                                <input type="password" name="password" class="form-control {{ $editErrors->has('password') ? 'is-invalid' : '' }}" id="editPublisherPassword-{{ $publisher->id }}" placeholder="Leave blank to keep current password">
+                                @if ($editErrors->has('password'))
+                                    <div class="invalid-feedback">{{ $editErrors->first('password') }}</div>
+                                @endif
+                                <div class="form-text text-white-muted">Leave blank if you do not want to change the password.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editSiteUrl-{{ $publisher->id }}" class="form-label">Site URL(s) (Optional)</label>
+                                <input type="text" name="sites[]" class="form-control {{ $editErrors->has('sites.*') ? 'is-invalid' : '' }}" id="editSiteUrl-{{ $publisher->id }}" value="{{ $editSites[0] ?? '' }}" placeholder="example.com">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Additional Sites</label>
+                                <div class="input-group">
+                                    <input type="text" name="sites[]" class="form-control" value="{{ $editSites[1] ?? '' }}" placeholder="another-domain.com">
+                                    <button type="button" class="btn btn-outline-light">
+                                        <i class="bi bi-plus"></i>
+                                        Add
+                                    </button>
+                                </div>
+                                <div class="form-text text-white-muted">Add more sites that belong to this publisher.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editNetworkId-{{ $publisher->id }}" class="form-label">Network ID</label>
+                                <input type="text" name="network_id" class="form-control {{ $editErrors->has('network_id') ? 'is-invalid' : '' }}" id="editNetworkId-{{ $publisher->id }}" value="{{ $useOldEditValues ? old('network_id') : $publisher->network_id }}" placeholder="1234567890">
+                                @if ($editErrors->has('network_id'))
+                                    <div class="invalid-feedback">{{ $editErrors->first('network_id') }}</div>
+                                @endif
+                            </div>
+
+                            <div class="mb-0">
+                                <label for="editRevenueShare-{{ $publisher->id }}" class="form-label">Revenue Share Percentage <span class="text-danger">*</span></label>
+                                <input type="number" name="revenue_share" class="form-control {{ $editErrors->has('revenue_share') ? 'is-invalid' : '' }}" id="editRevenueShare-{{ $publisher->id }}" value="{{ $useOldEditValues ? old('revenue_share') : $publisher->revenue_share }}" min="0" max="100">
+                                @if ($editErrors->has('revenue_share'))
+                                    <div class="invalid-feedback">{{ $editErrors->first('revenue_share') }}</div>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="modal-footer border-secondary">
+                            <button type="button" class="btn btn-dark border border-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-light">Update Publisher</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endforeach
+
+    @if ($errors->getBag('default')->any())
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 new bootstrap.Modal(document.getElementById('addPublisherModal')).show();
+            });
+        </script>
+    @endif
+
+    @if (session('edit_publisher_id'))
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                new bootstrap.Modal(document.getElementById('editPublisherModal-{{ session('edit_publisher_id') }}')).show();
             });
         </script>
     @endif
