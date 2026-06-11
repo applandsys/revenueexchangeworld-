@@ -20,6 +20,18 @@
         </div>
     </div>
 
+    @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            Please fix the errors below and try again.
+        </div>
+    @endif
+
     <div class="card bg-transparent border border-secondary">
         <div class="card-header bg-transparent border-secondary py-3">
             <div class="d-flex justify-content-between align-items-center gap-3">
@@ -56,34 +68,84 @@
                     </thead>
 
                     <tbody>
-                    <tr>
-                        <td colspan="10" class="text-center py-5 text-white-muted">
-                            No publishers found.
-                        </td>
-                    </tr>
+                    @forelse($publishers as $publisher)
+                        <tr>
+                            <td>{{ $publisher->company_name }}</td>
+                            <td>{{ $publisher->user->email }}</td>
+                            <td>{{ $publisher->phone_number ?? 'N/A' }}</td>
+                            <td>
+                                <span class="badge bg-primary">{{ strtoupper($publisher->gam_type) }}</span>
+                            </td>
+                            <td>
+                                @forelse($publisher->sites ?? [] as $site)
+                                    <a href="https://{{ $site }}" target="_blank" class="d-block">{{ $site }}</a>
+                                @empty
+                                    N/A
+                                @endforelse
+                            </td>
+                            <td>{{ $publisher->network_id ?? 'N/A' }}</td>
+                            <td>
+                                <strong>{{ number_format($publisher->revenue_share, 0) }}/{{ 100 - (int) $publisher->revenue_share }}</strong>
+                                <span class="d-block small text-white-muted">Parent/Publisher</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-success">{{ strtoupper($publisher->status) }}</span>
+                            </td>
+                            <td>{{ $publisher->created_at->format('n/j/Y') }}</td>
+                            <td class="text-end">...</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="10" class="text-center py-5 text-white-muted">
+                                No publishers found.
+                            </td>
+                        </tr>
+                    @endforelse
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
 
+    <div class="mt-3">
+        {{ $publishers->links('pagination::bootstrap-5') }}
+    </div>
+
+    <style>
+        #addPublisherModal .modal-content {
+            max-height: calc(100vh - 2rem);
+        }
+
+        #addPublisherModal form {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        #addPublisherModal .modal-body {
+            overflow-y: auto;
+        }
+    </style>
+
     <div class="modal fade" id="addPublisherModal" tabindex="-1" aria-labelledby="addPublisherModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content bg-dark text-white border border-secondary">
-                <div class="modal-header border-secondary">
-                    <div>
-                        <h5 class="modal-title" id="addPublisherModalLabel">Add New Publisher</h5>
-                        <p class="text-white-muted mb-0 small">Fill out the form to register a new publisher for managed inventory dashboard.</p>
-                    </div>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
+                <form method="POST" action="{{ route('manage.publishers.store') }}">
+                    @csrf
 
-                <div class="modal-body">
-                    <form>
+                    <div class="modal-header border-secondary">
+                        <div>
+                            <h5 class="modal-title" id="addPublisherModalLabel">Add New Publisher</h5>
+                            <p class="text-white-muted mb-0 small">Fill out the form to register a new publisher for managed inventory dashboard.</p>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <div class="modal-body">
                         <label class="form-label d-block">GAM Account Type</label>
                         <div class="row g-2 mb-2">
                             <div class="col-sm-6">
-                                <input type="radio" class="btn-check" name="gam_type" id="gamMcm" checked>
+                                <input type="radio" class="btn-check" name="gam_type" id="gamMcm" value="mcm" @checked(old('gam_type', 'mcm') === 'mcm')>
                                 <label class="btn btn-outline-light w-100 text-start" for="gamMcm">
                                     <i class="bi bi-diagram-3 me-2"></i>
                                     MCM
@@ -92,7 +154,7 @@
                             </div>
 
                             <div class="col-sm-6">
-                                <input type="radio" class="btn-check" name="gam_type" id="gamOao">
+                                <input type="radio" class="btn-check" name="gam_type" id="gamOao" value="oao" @checked(old('gam_type') === 'oao')>
                                 <label class="btn btn-outline-light w-100 text-start" for="gamOao">
                                     <i class="bi bi-globe2 me-2"></i>
                                     OAO
@@ -104,35 +166,47 @@
 
                         <div class="mb-3">
                             <label for="companyName" class="form-label">Company Name <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="companyName" placeholder="PublisherCo">
+                            <input type="text" name="company_name" class="form-control @error('company_name') is-invalid @enderror" id="companyName" value="{{ old('company_name') }}" placeholder="PublisherCo">
+                            @error('company_name')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="mb-3">
                             <label for="publisherEmail" class="form-label">Email <span class="text-danger">*</span></label>
-                            <input type="email" class="form-control" id="publisherEmail" placeholder="contact@publisher.com">
+                            <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" id="publisherEmail" value="{{ old('email') }}" placeholder="contact@publisher.com">
+                            @error('email')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="mb-3">
                             <label for="phoneNumber" class="form-label">Phone Number (Optional)</label>
-                            <input type="text" class="form-control" id="phoneNumber" placeholder="+880123456789">
+                            <input type="text" name="phone_number" class="form-control @error('phone_number') is-invalid @enderror" id="phoneNumber" value="{{ old('phone_number') }}" placeholder="+880123456789">
+                            @error('phone_number')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="mb-3">
                             <label for="publisherPassword" class="form-label">Password <span class="text-danger">*</span></label>
-                            <input type="password" class="form-control" id="publisherPassword" placeholder="********">
+                            <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" id="publisherPassword" placeholder="********">
+                            @error('password')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                             <div class="form-text text-white-muted">Publisher should change this after first login.</div>
                         </div>
 
                         <div class="mb-3">
                             <label for="siteUrl" class="form-label">Site URL(s) (Optional)</label>
-                            <input type="url" class="form-control" id="siteUrl" placeholder="example.com">
+                            <input type="text" name="sites[]" class="form-control @error('sites.*') is-invalid @enderror" id="siteUrl" value="{{ old('sites.0') }}" placeholder="example.com">
                             <div class="form-text text-white-muted">Publisher's website. Add GAM child Network ID if added automatically.</div>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Additional Sites</label>
                             <div class="input-group">
-                                <input type="url" class="form-control" placeholder="another-domain.com">
+                                <input type="text" name="sites[]" class="form-control" value="{{ old('sites.1') }}" placeholder="another-domain.com">
                                 <button type="button" class="btn btn-outline-light">
                                     <i class="bi bi-plus"></i>
                                     Add
@@ -143,23 +217,37 @@
 
                         <div class="mb-3">
                             <label for="networkId" class="form-label">Network ID</label>
-                            <input type="text" class="form-control" id="networkId" placeholder="1234567890">
+                            <input type="text" name="network_id" class="form-control @error('network_id') is-invalid @enderror" id="networkId" value="{{ old('network_id') }}" placeholder="1234567890">
+                            @error('network_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                             <div class="form-text text-white-muted">The GAM child network ID for this publisher's managed inventory.</div>
                         </div>
 
                         <div class="mb-0">
                             <label for="revenueShare" class="form-label">Revenue Share Percentage <span class="text-danger">*</span></label>
-                            <input type="number" class="form-control" id="revenueShare" value="90" min="0" max="100">
+                            <input type="number" name="revenue_share" class="form-control @error('revenue_share') is-invalid @enderror" id="revenueShare" value="{{ old('revenue_share', 90) }}" min="0" max="100">
+                            @error('revenue_share')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                             <div class="form-text text-white-muted">The percentage of revenue that goes to the parent network. 0-100%.</div>
                         </div>
-                    </form>
-                </div>
+                    </div>
 
-                <div class="modal-footer border-secondary">
-                    <button type="button" class="btn btn-dark border border-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-light">Create Publisher</button>
-                </div>
+                    <div class="modal-footer border-secondary">
+                        <button type="button" class="btn btn-dark border border-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-light">Create Publisher</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
+
+    @if ($errors->any())
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                new bootstrap.Modal(document.getElementById('addPublisherModal')).show();
+            });
+        </script>
+    @endif
 @endsection

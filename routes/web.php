@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\ManagerController;
+use App\Http\Controllers\PublisherController;
 use App\Http\Controllers\QrCodeController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,9 +16,11 @@ Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name
 
 
 Route::middleware(['auth'])->prefix('admin')->group(function () {
-    Route::get('/manage-publishers', function () {
-        return view('publishers.index');
-    })->name('manage.publishers');
+    Route::get('/manage-publishers', [PublisherController::class, 'index'])
+        ->name('manage.publishers');
+
+    Route::post('/manage-publishers', [PublisherController::class, 'store'])
+        ->name('manage.publishers.store');
 
     Route::get('/invoices/create', [InvoiceController::class, 'create'])
         ->name('invoices.create');
