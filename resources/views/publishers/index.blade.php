@@ -50,7 +50,7 @@
         </div>
 
         <div class="card-body p-0">
-            <div class="table-responsive">
+            <div class="publisher-table-wrapper">
                 <table class="table table-dark table-hover mb-0 align-middle">
                     <thead class="border-bottom border-secondary">
                     <tr>
@@ -92,7 +92,34 @@
                                 <span class="badge bg-success">{{ strtoupper($publisher->status) }}</span>
                             </td>
                             <td>{{ $publisher->created_at->format('n/j/Y') }}</td>
-                            <td class="text-end">...</td>
+                            <td class="text-end">
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-dark border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi bi-three-dots"></i>
+                                    </button>
+
+                                    <div class="dropdown-menu dropdown-menu-dark dropdown-menu-end publisher-actions-menu">
+                                        <h6 class="dropdown-header text-white">Actions</h6>
+
+                                        <button type="button" class="dropdown-item">
+                                            <i class="bi bi-pencil-square me-2"></i>
+                                            Edit
+                                        </button>
+
+                                        <button type="button" class="dropdown-item text-danger">
+                                            <i class="bi bi-x-circle me-2"></i>
+                                            Deactivate Publisher
+                                        </button>
+
+                                        <div class="dropdown-divider"></div>
+
+                                        <button type="button" class="dropdown-item text-danger">
+                                            <i class="bi bi-trash me-2"></i>
+                                            Delete Publisher
+                                        </button>
+                                    </div>
+                                </div>
+                            </td>
                         </tr>
                     @empty
                         <tr>
@@ -124,6 +151,27 @@
 
         #addPublisherModal .modal-body {
             overflow-y: auto;
+        }
+
+        .publisher-actions-menu {
+            min-width: 220px;
+            background: #151515;
+            border: 1px solid #343434;
+            border-radius: 8px;
+            padding: 8px 0;
+        }
+
+        .publisher-actions-menu .dropdown-header {
+            font-weight: 700;
+            padding: 4px 12px 8px;
+        }
+
+        .publisher-actions-menu .dropdown-item {
+            padding: 9px 12px;
+        }
+
+        .publisher-table-wrapper {
+            overflow: visible;
         }
     </style>
 
