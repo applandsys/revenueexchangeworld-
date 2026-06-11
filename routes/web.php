@@ -1,0 +1,50 @@
+<?php
+
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\ManagerController;
+use App\Http\Controllers\QrCodeController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Auth::routes();
+
+Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+
+
+Route::middleware(['auth'])->prefix('admin')->group(function () {
+    Route::get('/manage-publishers', function () {
+        return view('publishers.index');
+    })->name('manage.publishers');
+
+    Route::get('/invoices/create', [InvoiceController::class, 'create'])
+        ->name('invoices.create');
+
+    Route::post('/invoices', [InvoiceController::class, 'store'])
+        ->name('store.invoice');
+
+    Route::get('/invoices', [InvoiceController::class, 'index'])
+        ->name('invoices.index');
+
+    Route::get('/invoices/{id}/pdf', [InvoiceController::class, 'pdf'])
+        ->name('invoices.pdf');
+
+    Route::get('/invoices/{invoice}/download', [InvoiceController::class, 'download'])
+        ->name('invoices.download');
+
+    Route::get('/manager-profile', [ManagerController::class, 'index'])
+        ->name('manage.profile');
+});
+
+Route::post('/logout', function () {
+    Auth::logout();
+    request()->session()->invalidate();
+    request()->session()->regenerateToken();
+
+    return redirect('/login');
+})->name('logout');
+
+
+Route::get('/qr-code', [QrCodeController::class, 'generate'])->name('qr.generate');
