@@ -154,7 +154,7 @@
     <a href="{{ route('ad.tags') }}" class="{{ request()->routeIs('ad.tags') ? 'active' : '' }}"><i class="bi bi-tags me-2"></i>Ad Tags</a>
 
     <small class="text-uppercase text-muted mt-4 d-block">Operations</small>
-    <a href="#"><i class="bi bi-bar-chart me-2"></i>Reports</a>
+    <a href="{{ route('reports.index') }}" class="{{ request()->routeIs('reports.*') ? 'active' : '' }}"><i class="bi bi-bar-chart me-2"></i>Reports</a>
 
     <small class="text-uppercase text-muted mt-4 d-block">Payment</small>
     <a href="#"><i class="bi bi-wallet2 me-2"></i>Earnings</a>

@@ -6,6 +6,7 @@ use App\Http\Controllers\ManageSiteController;
 use App\Http\Controllers\ManagerController;
 use App\Http\Controllers\PublisherController;
 use App\Http\Controllers\QrCodeController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -32,6 +33,12 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
 
     Route::get('/ad-tags', [AdTagController::class, 'index'])
         ->name('ad.tags');
+
+    Route::get('/reports', [ReportController::class, 'index'])
+        ->name('reports.index');
+
+    Route::get('/reports/export', [ReportController::class, 'export'])
+        ->name('reports.export');
 
     Route::get('/invoices/create', [InvoiceController::class, 'create'])
         ->name('invoices.create');
