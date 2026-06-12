@@ -42,4 +42,9 @@ class Publisher extends Model
     {
         return $this->hasMany(PublisherSite::class);
     }
+
+    public function earnings(): HasMany
+    {
+        return $this->hasMany(PublisherEarning::class);
+    }
 }

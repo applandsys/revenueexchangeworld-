@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\AdTagController;
+use App\Http\Controllers\EarningController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\ManageSiteController;
 use App\Http\Controllers\ManagerController;
 use App\Http\Controllers\PublisherController;
 use App\Http\Controllers\QrCodeController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,6 +41,21 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
 
     Route::get('/reports/export', [ReportController::class, 'export'])
         ->name('reports.export');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
+
+    Route::put('/profile', [ProfileController::class, 'updateAccount'])
+        ->name('profile.update');
+
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
+        ->name('profile.password.update');
+
+    Route::get('/earnings', [EarningController::class, 'index'])
+        ->name('earnings.index');
+
+    Route::post('/earnings/generate', [EarningController::class, 'generate'])
+        ->name('earnings.generate');
 
     Route::get('/invoices/create', [InvoiceController::class, 'create'])
         ->name('invoices.create');

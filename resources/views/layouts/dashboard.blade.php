@@ -24,20 +24,34 @@
             background: linear-gradient(180deg, #2b124c, #120018);
             min-height: 100vh;
             position: fixed;
+            display: flex;
+            flex-direction: column;
         }
 
-        .sidebar a {
+        .sidebar a,
+        .sidebar .sidebar-link {
             color: #cfcfcf;
             text-decoration: none;
             padding: 10px 15px;
             display: block;
             border-radius: 6px;
+            background: transparent;
+            border: 0;
+            text-align: left;
+            width: 100%;
         }
 
         .sidebar a:hover,
+        .sidebar .sidebar-link:hover,
         .sidebar a.active {
             background: rgba(255,255,255,0.1);
             color: #fff;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: auto;
+            padding-top: 18px;
         }
 
         /* Main */
@@ -157,8 +171,17 @@
     <a href="{{ route('reports.index') }}" class="{{ request()->routeIs('reports.*') ? 'active' : '' }}"><i class="bi bi-bar-chart me-2"></i>Reports</a>
 
     <small class="text-uppercase text-muted mt-4 d-block">Payment</small>
-    <a href="#"><i class="bi bi-wallet2 me-2"></i>Earnings</a>
+    <a href="{{ route('earnings.index') }}" class="{{ request()->routeIs('earnings.*') ? 'active' : '' }}"><i class="bi bi-wallet2 me-2"></i>Earnings</a>
     <a href="{{route('invoices.index')}}" class="{{ request()->routeIs('invoices.*') ? 'active' : '' }}"><i class="bi bi-wallet2 me-2"></i>Invoice</a>
+
+    <div class="sidebar-footer">
+        <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') ? 'active' : '' }}"><i class="bi bi-person-gear me-2"></i>User Profile</a>
+        <a href="#"><i class="bi bi-life-preserver me-2"></i>Support</a>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="sidebar-link"><i class="bi bi-box-arrow-left me-2"></i>Logout</button>
+        </form>
+    </div>
 </div>
 
 <div class="main">
@@ -174,7 +197,7 @@
                     <small class="text-muted">{{auth()->user()->email}}</small>
                 </li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="#">Profile</a></li>
+                <li><a class="dropdown-item" href="{{ route('profile.edit') }}">Profile</a></li>
                 <li><a class="dropdown-item" href="#">Support</a></li>
 {{--                <li><a class="dropdown-item text-danger" href="#">Logout</a></li>--}}
                 <li>
