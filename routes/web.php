@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AdTagController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\ManageSiteController;
 use App\Http\Controllers\ManagerController;
 use App\Http\Controllers\PublisherController;
 use App\Http\Controllers\QrCodeController;
@@ -24,6 +26,12 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
 
     Route::put('/manage-publishers/{publisher}', [PublisherController::class, 'update'])
         ->name('manage.publishers.update');
+
+    Route::get('/manage-sites', [ManageSiteController::class, 'index'])
+        ->name('manage.sites');
+
+    Route::get('/ad-tags', [AdTagController::class, 'index'])
+        ->name('ad.tags');
 
     Route::get('/invoices/create', [InvoiceController::class, 'create'])
         ->name('invoices.create');

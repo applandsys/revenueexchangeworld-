@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Publisher;
+use App\Models\PublisherSite;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,7 +50,7 @@ class PublisherController extends Controller
                 'role' => 'publisher',
             ]);
 
-            Publisher::create([
+            $publisher = Publisher::create([
                 'user_id' => $user->id,
                 'manager_id' => Auth::id(),
                 'company_name' => $data['company_name'],
@@ -60,6 +61,8 @@ class PublisherController extends Controller
                 'revenue_share' => $data['revenue_share'],
                 'status' => 'active',
             ]);
+
+            $this->syncPublisherSites($publisher, $sites);
         });
 
         return redirect()
@@ -115,10 +118,38 @@ class PublisherController extends Controller
                 'network_id' => $data['network_id'] ?? null,
                 'revenue_share' => $data['revenue_share'],
             ]);
+
+            $this->syncPublisherSites($publisher, $sites);
         });
 
         return redirect()
             ->route('manage.publishers')
             ->with('success', 'Publisher updated successfully.');
+    }
+
+    private function syncPublisherSites(Publisher $publisher, array $sites): void
+    {
+        $siteUrls = collect($sites)
+            ->map(fn (string $site): string => trim($site))
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($siteUrls->isEmpty()) {
+            $publisher->siteRecords()->delete();
+
+            return;
+        }
+
+        $publisher->siteRecords()
+            ->whereNotIn('site_url', $siteUrls)
+            ->delete();
+
+        $siteUrls->each(function (string $siteUrl) use ($publisher): void {
+            PublisherSite::firstOrCreate([
+                'publisher_id' => $publisher->id,
+                'site_url' => $siteUrl,
+            ]);
+        });
     }
 }
