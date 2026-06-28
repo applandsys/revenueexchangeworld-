@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\AdTagController;
 use App\Http\Controllers\EarningController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvoiceController;
-use App\Http\Controllers\ManageSiteController;
 use App\Http\Controllers\ManagerController;
+use App\Http\Controllers\ManageSiteController;
+use App\Http\Controllers\PaymentDetailController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublisherController;
 use App\Http\Controllers\QrCodeController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,8 +19,7 @@ Route::get('/', function () {
 
 Auth::routes();
 
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
-
+Route::get('/home', [HomeController::class, 'index'])->name('home');
 
 Route::middleware(['auth'])->prefix('admin')->group(function () {
     Route::get('/manage-publishers', [PublisherController::class, 'index'])
@@ -57,6 +58,9 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
     Route::post('/earnings/generate', [EarningController::class, 'generate'])
         ->name('earnings.generate');
 
+    Route::get('/payment-details', [PaymentDetailController::class, 'index'])
+        ->name('payment.details');
+
     Route::get('/invoices/create', [InvoiceController::class, 'create'])
         ->name('invoices.create');
 
@@ -83,6 +87,5 @@ Route::post('/logout', function () {
 
     return redirect('/login');
 })->name('logout');
-
 
 Route::get('/qr-code', [QrCodeController::class, 'generate'])->name('qr.generate');

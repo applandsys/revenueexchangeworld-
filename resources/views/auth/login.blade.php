@@ -12,9 +12,15 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
+        :root {
+            --rew-gold: #E6B844;
+            --rew-gold-dark: #B5891F;
+            --rew-gold-light: #F8E5A1;
+        }
+
         body {
             min-height: 100vh;
-            background: radial-gradient(circle at top, #2b0a3d, #05010a);
+            background: radial-gradient(circle at top, #1a1407, #05040a);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -41,13 +47,13 @@
         .brand-icon {
             font-size: 34px;
             font-weight: 800;
-            color: #c084fc;
+            color: var(--rew-gold);
         }
 
         .brand-title {
             font-size: 22px;
             font-weight: 700;
-            background: linear-gradient(90deg, #c084fc, #f472b6);
+            background: linear-gradient(90deg, var(--rew-gold-light), var(--rew-gold));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -60,21 +66,23 @@
 
         .form-control:focus {
             background-color: #1f1f1f;
-            border-color: #a855f7;
-            box-shadow: none;
+            border-color: var(--rew-gold);
+            box-shadow: 0 0 0 0.15rem rgba(212, 175, 55, 0.30);
             color: #fff;
         }
 
         .login-btn {
-            background: #e5e5e5;
+            background: linear-gradient(135deg, var(--rew-gold), var(--rew-gold-dark));
             border: none;
             color: #000;
-            font-weight: 600;
+            font-weight: 700;
             padding: 10px;
         }
 
         .login-btn:hover {
-            background: #fff;
+            background: linear-gradient(135deg, var(--rew-gold-light), var(--rew-gold));
+            color: #000;
+            box-shadow: 0 0 18px rgba(212, 175, 55, 0.45);
         }
 
         .text-muted {
@@ -82,7 +90,7 @@
         }
 
         a {
-            color: #c084fc;
+            color: var(--rew-gold);
             text-decoration: none;
         }
 
@@ -117,6 +125,14 @@
     <h4 class="fw-bold mb-1">Welcome Back</h4>
     <p class="text-muted mb-4">Enter your credentials to access your dashboard.</p>
 
+    @if (session('status'))
+        <div class="alert alert-success py-2">{{ session('status') }}</div>
+    @endif
+
+    @if ($errors->any())
+        <div class="alert alert-danger py-2">{{ $errors->first() }}</div>
+    @endif
+
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
@@ -127,6 +143,7 @@
                 name="email"
                 class="form-control"
                 placeholder="you@example.com"
+                value="{{ old('email') }}"
                 required
             >
         </div>

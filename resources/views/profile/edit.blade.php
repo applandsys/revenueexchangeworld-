@@ -166,7 +166,8 @@
 
         .profile-avatar {
             align-items: center;
-            background: linear-gradient(135deg, #7b2fff, #5e16c5);
+            background: linear-gradient(135deg, var(--rew-gold-light), var(--rew-gold-dark));
+            color: #1a1400;
             border: 4px solid #151515;
             border-radius: 50%;
             display: flex;

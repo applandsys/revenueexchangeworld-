@@ -40,12 +40,12 @@
                     <p class="text-white-muted mb-0">View, add, and manage publisher users.</p>
                 </div>
 
-                <div class="input-group" style="max-width: 320px;">
+                <form action="{{ route('manage.publishers') }}" method="GET" class="input-group" style="max-width: 320px;">
                     <span class="input-group-text bg-dark border-secondary text-white-muted">
                         <i class="bi bi-search"></i>
                     </span>
-                    <input type="search" class="form-control" placeholder="Search by name, email, or phone">
-                </div>
+                    <input type="search" name="search" value="{{ $search ?? '' }}" class="form-control" placeholder="Search by name, email, or phone">
+                </form>
             </div>
         </div>
 

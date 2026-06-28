@@ -3,10 +3,15 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Publisher;
+use App\Models\PublisherSite;
 use App\Models\User;
 use Illuminate\Foundation\Auth\RegistersUsers;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class RegisterController extends Controller
 {
@@ -15,56 +20,80 @@ class RegisterController extends Controller
     | Register Controller
     |--------------------------------------------------------------------------
     |
-    | This controller handles the registration of new users as well as their
-    | validation and creation. By default this controller uses a trait to
-    | provide this functionality without requiring any additional code.
+    | Handles publisher applications. A new sign-up creates a pending publisher
+    | (and its site) rather than logging the applicant straight in, mirroring
+    | the managed-inventory onboarding flow.
     |
     */
 
     use RegistersUsers;
 
-    /**
-     * Where to redirect users after registration.
-     *
-     * @var string
-     */
-    protected $redirectTo = '/home';
-
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->middleware('guest');
     }
 
     /**
-     * Get a validator for an incoming registration request.
-     *
-     * @return \Illuminate\Contracts\Validation\Validator
+     * Handle a publisher application.
      */
-    protected function validator(array $data)
+    public function register(Request $request): RedirectResponse
     {
-        return Validator::make($data, [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+        $this->validator($request->all())->validate();
+
+        DB::transaction(function () use ($request): void {
+            $user = User::create([
+                'name' => $request->string('name')->toString(),
+                'email' => $request->string('email')->toString(),
+                'phone' => $request->string('phone')->toString(),
+                'password' => Str::random(16),
+                'role' => 'publisher',
+            ]);
+
+            $website = $this->normalizeWebsite($request->string('website')->toString());
+
+            $publisher = Publisher::create([
+                'user_id' => $user->id,
+                'company_name' => $request->string('name')->toString(),
+                'phone_number' => $request->string('phone')->toString(),
+                'gam_type' => 'mcm',
+                'sites' => [$website],
+                'network_id' => $request->filled('network_id') ? $request->string('network_id')->toString() : null,
+                'revenue_share' => 90,
+                'status' => 'pending',
+            ]);
+
+            PublisherSite::firstOrCreate([
+                'publisher_id' => $publisher->id,
+                'site_url' => $website,
+            ]);
+        });
+
+        return redirect()
+            ->route('login')
+            ->with('status', 'Application received — we will send your Google Ad Manager invitation shortly.');
     }
 
     /**
-     * Create a new user instance after a valid registration.
+     * Get a validator for an incoming publisher application.
      *
-     * @return User
+     * @param  array<string, mixed>  $data
      */
-    protected function create(array $data)
+    protected function validator(array $data): \Illuminate\Contracts\Validation\Validator
     {
-        return User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
+        return Validator::make($data, [
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'max:50'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'website' => ['required', 'string', 'max:255'],
+            'network_id' => ['nullable', 'string', 'max:255'],
         ]);
+    }
+
+    private function normalizeWebsite(string $website): string
+    {
+        $website = trim($website);
+        $website = preg_replace('#^https?://#i', '', $website) ?? $website;
+
+        return rtrim($website, '/');
     }
 }

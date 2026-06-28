@@ -18,6 +18,9 @@ class Publisher extends Model
         'network_id',
         'revenue_share',
         'status',
+        'payment_method',
+        'payment_wallet',
+        'payment_added_at',
     ];
 
     protected function casts(): array
@@ -25,6 +28,7 @@ class Publisher extends Model
         return [
             'sites' => 'array',
             'revenue_share' => 'decimal:2',
+            'payment_added_at' => 'datetime',
         ];
     }
 

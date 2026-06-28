@@ -2,181 +2,278 @@
 
 @section('content')
     @php
-        $headerScript = <<<'CODE'
-<script async src="https://securepubads.g.doubleclick.net/tag/js/gpt.js"></script>
-<script>
-    window.googletag = window.googletag || {cmd: []};
-    googletag.cmd.push(function () {
-        googletag.pubads().enableSingleRequest();
-        googletag.pubads().collapseEmptyDivs();
-        googletag.enableServices();
-    });
-</script>
+        $loaderHtml = <<<'CODE'
+<script async src="https://cdn.revenueexchangeworld.com/loader.js"
+        data-network="REW_NETWORK_ID"
+        data-site="REW_SITE"></script>
 CODE;
 
-        $tags = [
+        $loaderWp = <<<'CODE'
+<?php
+// functions.php — enqueue the REW loader once in <head>
+add_action('wp_head', function () { ?>
+<script async src="https://cdn.revenueexchangeworld.com/loader.js"
+        data-network="REW_NETWORK_ID"
+        data-site="REW_SITE"></script>
+<?php }, 5);
+CODE;
+
+        $placements = [
             [
-                'title' => 'Top Leaderboard 970x90',
-                'required' => true,
-                'slot' => 'top-leaderboard',
-                'code' => "<div id=\"rew-top-leaderboard\"></div>\n<script>\n    googletag.cmd.push(function () {\n        googletag.defineSlot('/123456789/top-leaderboard', [970, 90], 'rew-top-leaderboard').addService(googletag.pubads());\n        googletag.display('rew-top-leaderboard');\n    });\n</script>",
-                'note' => 'Place after the opening body tag or above main content.',
+                'title' => 'Top Leaderboard ATF',
+                'badge' => 'Required',
+                'desc' => 'Above-the-fold banner that loads instantly for maximum viewability and RPM.',
+                'code' => "<div class=\"rew-ad\" data-unit=\"top-leaderboard\" data-size=\"970x90,728x90,320x50\"></div>",
+                'placement' => 'After opening &lt;body&gt; or above main content',
+                'pages' => 'All pages',
+                'tip' => 'The leaderboard loads instantly (no data-lazy) so it counts as an ATF impression — best for viewability.',
             ],
             [
                 'title' => 'In-Content Lazy',
-                'required' => false,
-                'slot' => 'in-content',
-                'code' => "<div id=\"rew-in-content\"></div>\n<script>\n    googletag.cmd.push(function () {\n        googletag.defineSlot('/123456789/in-content', [[300, 250], [336, 280]], 'rew-in-content').addService(googletag.pubads());\n        googletag.display('rew-in-content');\n    });\n</script>",
-                'note' => 'Recommended after paragraph 2 or 3.',
+                'badge' => 'Lazy',
+                'desc' => 'In-content placement that lazy-loads on scroll.',
+                'code' => "<div class=\"rew-ad\" data-unit=\"in-content\" data-size=\"300x250,336x280\" data-lazy=\"true\"></div>",
+                'placement' => 'After paragraph 2–3 of article body',
+                'pages' => 'Article / blog pages',
+                'tip' => null,
             ],
             [
-                'title' => 'Sticky Sidebar',
-                'required' => false,
-                'slot' => 'sticky-sidebar',
-                'code' => "<aside id=\"rew-sticky-sidebar\"></aside>\n<script>\n    googletag.cmd.push(function () {\n        googletag.defineSlot('/123456789/sticky-sidebar', [300, 600], 'rew-sticky-sidebar').addService(googletag.pubads());\n        googletag.display('rew-sticky-sidebar');\n    });\n</script>",
-                'note' => 'Use only on desktop layouts with enough sidebar width.',
+                'title' => 'Bottom BTF',
+                'badge' => null,
+                'desc' => 'Below-the-fold placement after the post content area.',
+                'code' => "<div class=\"rew-ad\" data-unit=\"bottom-btf\" data-size=\"728x90,300x250\" data-lazy=\"true\"></div>",
+                'placement' => 'Directly after the article content',
+                'pages' => 'Article / blog pages',
+                'tip' => null,
             ],
             [
-                'title' => 'Bottom Anchor',
-                'required' => false,
-                'slot' => 'bottom-anchor',
-                'code' => "<div id=\"rew-bottom-anchor\"></div>\n<script>\n    googletag.cmd.push(function () {\n        googletag.defineOutOfPageSlot('/123456789/bottom-anchor', googletag.enums.OutOfPageFormat.BOTTOM_ANCHOR).addService(googletag.pubads());\n        googletag.display('rew-bottom-anchor');\n    });\n</script>",
-                'note' => 'Recommended for mobile and high viewability pages.',
+                'title' => 'Sidebar Top ATF',
+                'badge' => null,
+                'desc' => 'In-sidebar widget area, visible on page load.',
+                'code' => "<aside class=\"rew-ad\" data-unit=\"sidebar-top\" data-size=\"300x600,300x250\"></aside>",
+                'placement' => 'Top of the sidebar widget area',
+                'pages' => 'Desktop layouts',
+                'tip' => null,
+            ],
+            [
+                'title' => 'Sticky Outstream',
+                'badge' => 'Outstream',
+                'desc' => 'Sticky video unit anchored to the viewport.',
+                'code' => "<div class=\"rew-ad\" data-unit=\"sticky-outstream\" data-format=\"outstream\" data-lazy=\"true\"></div>",
+                'placement' => 'Anywhere inside the body — it self-anchors',
+                'pages' => 'All pages',
+                'tip' => 'High viewability and RPM. The sticky behavior keeps the unit engaged as the user scrolls.',
             ],
         ];
+
+        $wpSteps = [
+            ['Install Ad Inserter', 'Plugins → Add New → search "Ad Inserter" → install & activate.'],
+            ['Create Custom Hook', 'In each block, set Insertion to "Before Post" or a manual PHP hook, e.g. rew_ad.'],
+            ['Add CDN Script', 'Paste the CDN Loader Script above into the header block (priority 5).'],
+            ['Configure Blocks', 'Paste one placement per Ad Inserter block and assign it to the matching pages.'],
+        ];
+
+        $apiLazy = "// Lazy (default) — loads when 1% of the unit is visible\nwindow.REW = window.REW || [];\nREW.push(function (loader) {\n    loader.observe('[data-lazy=\"true\"]', { threshold: 0.01 });\n});";
+        $apiInstant = "// Instant — render immediately, skip the IntersectionObserver\nwindow.REW = window.REW || [];\nREW.push(function (loader) {\n    loader.render('[data-unit=\"top-leaderboard\"]');\n});";
     @endphp
 
     <div class="ad-tags-page">
         <div class="mb-4">
             <h3 class="mb-1">Ad Tags</h3>
-            <p class="text-white-muted mb-0">Generate and copy ad tag snippets for your publisher sites.</p>
+            <p class="text-white-muted mb-0">Copy and paste these snippets for your site.</p>
         </div>
 
+        {{-- 1. Select Publisher Site --}}
         <div class="ad-card">
             <h5 class="mb-1"><i class="bi bi-geo-alt me-2"></i>Select Publisher Site</h5>
-            <p class="text-white-muted small mb-3">Choose a publisher site to prepare tags and targeting values.</p>
+            <p class="text-white-muted small mb-3">Choose a site to generate the correct CDN tags.</p>
 
-            <select class="form-select">
-                <option selected disabled>Select a site</option>
+            <select class="form-select" id="siteSelect">
+                <option selected disabled value="">Choose a site...</option>
                 @foreach($sites as $site)
-                    <option value="{{ $site->id }}">{{ $site->site_url }} - {{ $site->publisher->company_name }}</option>
+                    <option value="{{ $site->id }}"
+                            data-site="{{ $site->site_url }}"
+                            data-network="{{ $site->publisher->network_id ?? 'PENDING' }}"
+                            data-seller="{{ $site->seller_id ?? 'pending' }}">
+                        {{ $site->site_url }} — {{ $site->publisher->company_name }}
+                    </option>
                 @endforeach
             </select>
         </div>
 
-        <div class="ad-card">
-            <h5 class="mb-1">Mobile Banner <span class="badge text-bg-warning">AdSense</span></h5>
-            <p class="text-white-muted small mb-0">Full mobile web banner setup. Follow connection and policy guidance before placing tags.</p>
-        </div>
-
+        {{-- 2. Ads.txt Setup --}}
         <div class="ad-card">
             <div class="d-flex justify-content-between align-items-start gap-3">
                 <div>
-                    <h5 class="mb-1">GAM Header Script <span class="badge text-bg-warning">Required</span></h5>
-                    <p class="text-white-muted small mb-0">Add this once inside your site head before any ad slot tags.</p>
+                    <h5 class="mb-1">Ads.txt Setup <span class="badge badge-required">Required</span></h5>
+                    <p class="text-white-muted small mb-0">Add these lines to your site's <code>ads.txt</code>. We've selected the seller IDs for you.</p>
                 </div>
-                <button type="button" class="btn btn-sm btn-dark border border-secondary copy-code" data-copy-target="headerScript">
+                <button type="button" class="btn btn-sm btn-dark border border-secondary copy-code" data-copy-target="adsTxt">
                     <i class="bi bi-copy me-1"></i>Copy
                 </button>
             </div>
-            <pre class="code-box mt-3"><code id="headerScript">{{ $headerScript }}</code></pre>
+            <pre class="code-box mt-3"><code id="adsTxt">google.com, pub-REW_NETWORK_ID, DIRECT, f08c47fec0942fa0
+revenueexchangeworld.com, REW_SELLER_ID, DIRECT</code></pre>
+            <p class="text-white-muted small mb-0 mt-2 select-hint">Select a site above to view your ads.txt lines.</p>
         </div>
 
-        <h5 class="mt-4 mb-3"><i class="bi bi-layout-text-window-reverse me-2"></i>Ad Placements</h5>
+        {{-- 3. CDN Loader Script --}}
+        <div class="ad-card">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+                <div>
+                    <h5 class="mb-1">CDN Loader Script <span class="badge badge-required">Required</span></h5>
+                    <p class="text-white-muted small mb-0">Add this once before any ad placements.</p>
+                </div>
+                <button type="button" class="btn btn-sm btn-dark border border-secondary copy-code" id="loaderCopyBtn" data-copy-target="loaderWp">
+                    <i class="bi bi-copy me-1"></i>Copy
+                </button>
+            </div>
 
-        @foreach($tags as $index => $tag)
+            <div class="loader-toggle mt-3">
+                <button type="button" class="toggle-btn active" data-loader="wp">WordPress (PHP)</button>
+                <button type="button" class="toggle-btn" data-loader="html">HTML</button>
+            </div>
+
+            <pre class="code-box mt-3 loader-pane" data-loader-pane="wp"><code id="loaderWp">{{ $loaderWp }}</code></pre>
+            <pre class="code-box mt-3 loader-pane d-none" data-loader-pane="html"><code id="loaderHtml">{{ $loaderHtml }}</code></pre>
+        </div>
+
+        {{-- 4. Ad Placements --}}
+        <h5 class="mt-4 mb-1"><i class="bi bi-layout-text-window-reverse me-2"></i>Ad Placements</h5>
+        <p class="text-white-muted small mb-3">Copy and paste the corresponding ad block in your theme template.</p>
+
+        @foreach($placements as $index => $tag)
             <div class="ad-card">
                 <div class="d-flex justify-content-between align-items-start gap-3">
                     <div>
                         <h5 class="mb-1">
                             {{ $tag['title'] }}
-                            @if($tag['required'])
-                                <span class="badge text-bg-warning">Required</span>
+                            @if($tag['badge'])
+                                <span class="badge {{ $tag['badge'] === 'Required' ? 'badge-required' : 'badge-soft' }}">{{ $tag['badge'] }}</span>
                             @endif
                         </h5>
-                        <p class="text-white-muted small mb-0">{{ $tag['note'] }}</p>
+                        <p class="text-white-muted small mb-0">{{ $tag['desc'] }}</p>
                     </div>
-                    <button type="button" class="btn btn-sm btn-dark border border-secondary copy-code" data-copy-target="tagCode{{ $index }}">
+                    <button type="button" class="btn btn-sm btn-dark border border-secondary copy-code" data-copy-target="placement{{ $index }}">
                         <i class="bi bi-copy me-1"></i>Copy
                     </button>
                 </div>
-                <pre class="code-box mt-3"><code id="tagCode{{ $index }}">{{ $tag['code'] }}</code></pre>
-                <div class="placement-note mt-2">
-                    <i class="bi bi-info-circle me-2"></i>
-                    {{ $tag['slot'] }} placement guidance is included in the snippet notes.
+                <pre class="code-box mt-3"><code id="placement{{ $index }}">{{ $tag['code'] }}</code></pre>
+                <div class="placement-meta mt-2">
+                    <span><strong>Placement:</strong> {!! $tag['placement'] !!}</span>
+                    <span><strong>Pages:</strong> {{ $tag['pages'] }}</span>
                 </div>
+                @if($tag['tip'])
+                    <div class="tip-box mt-2">
+                        <i class="bi bi-lightbulb me-2"></i><strong>Tip:</strong> {{ $tag['tip'] }}
+                    </div>
+                @endif
             </div>
         @endforeach
 
+        {{-- 5. WordPress Setup --}}
         <div class="ad-card">
-            <h5 class="mb-3"><i class="bi bi-list-check me-2"></i>Implementation Guide</h5>
-            <div class="guide-step"><span>1</span><div><strong>Install Header</strong><p>Add the GAM header script to every page that displays ads.</p></div></div>
-            <div class="guide-step"><span>2</span><div><strong>Choose Ad Slots</strong><p>Place only the ad slots that match the page layout.</p></div></div>
-            <div class="guide-step"><span>3</span><div><strong>Add CSS</strong><p>Reserve enough space for each ad unit to avoid layout shift.</p></div></div>
-            <div class="guide-step"><span>4</span><div><strong>Testing</strong><p>Verify delivery in GAM preview tools before launch.</p></div></div>
+            <h5 class="mb-3"><i class="bi bi-wordpress me-2"></i>WordPress Setup (Ad Inserter)</h5>
+            @foreach($wpSteps as $i => $step)
+                <div class="guide-step">
+                    <span>{{ $i + 1 }}</span>
+                    <div><strong>{{ $step[0] }}</strong><p>{{ $step[1] }}</p></div>
+                </div>
+            @endforeach
         </div>
 
+        {{-- 6. Page Targeting --}}
         <div class="ad-card">
             <h5 class="mb-3"><i class="bi bi-bullseye me-2"></i>Page Targeting</h5>
             <div class="row g-3">
-                <div class="col-md-3"><div class="target-box">Site ID<br><strong>site_id</strong></div></div>
-                <div class="col-md-3"><div class="target-box">Category<br><strong>category</strong></div></div>
-                <div class="col-md-3"><div class="target-box">Page Type<br><strong>page_type</strong></div></div>
-                <div class="col-md-3"><div class="target-box">User Type<br><strong>user_type</strong></div></div>
+                <div class="col-6 col-md-3"><div class="target-box"><span>Pages</span><strong>All Articles</strong></div></div>
+                <div class="col-6 col-md-3"><div class="target-box"><span>Blocks</span><strong>Leaderboard, Sidebar, BTF</strong></div></div>
+                <div class="col-6 col-md-3"><div class="target-box"><span>Format</span><strong>Outstream</strong></div></div>
+                <div class="col-6 col-md-3"><div class="target-box"><span>Lazy</span><strong>Optional</strong></div></div>
             </div>
         </div>
 
+        {{-- 7. Loader API Reference --}}
         <div class="ad-card">
-            <h5 class="mb-3"><i class="bi bi-code-slash me-2"></i>Laravel API Reference</h5>
-            <div class="alert alert-primary bg-primary-subtle border-primary text-white">
-                Use these examples when rendering ad slots from Blade templates or reusable components.
+            <h5 class="mb-2"><i class="bi bi-code-slash me-2"></i>Loader API Reference</h5>
+            <div class="api-note mb-3">
+                <strong>IntersectionObserver:</strong> the CDN loader uses an IntersectionObserver for prefetching.
+                Lazy threshold is 1% visibility.
             </div>
             <div class="row g-3">
                 <div class="col-md-6">
-                    <h6>Blade Include</h6>
-                    <pre class="code-box"><code>&commat;include('ads.slot', ['name' => 'top-leaderboard'])</code></pre>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h6 class="mb-0">Lazy (default)</h6>
+                        <button type="button" class="btn btn-sm btn-dark border border-secondary copy-code" data-copy-target="apiLazy"><i class="bi bi-copy"></i></button>
+                    </div>
+                    <pre class="code-box"><code id="apiLazy">{{ $apiLazy }}</code></pre>
                 </div>
                 <div class="col-md-6">
-                    <h6>Helper Function</h6>
-                    <pre class="code-box"><code>&lbrace;!! ad_slot('top-leaderboard') !!&rbrace;</code></pre>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h6 class="mb-0">Instant (no lazy)</h6>
+                        <button type="button" class="btn btn-sm btn-dark border border-secondary copy-code" data-copy-target="apiInstant"><i class="bi bi-copy"></i></button>
+                    </div>
+                    <pre class="code-box"><code id="apiInstant">{{ $apiInstant }}</code></pre>
                 </div>
             </div>
         </div>
 
+        {{-- 8. Performance --}}
         <div class="ad-card">
             <h5 class="mb-3"><i class="bi bi-speedometer2 me-2"></i>Performance</h5>
             <div class="row g-3">
-                <div class="col-md-4"><div class="metric-box"><strong>&lt; 2.5s</strong><span>LCP target</span></div></div>
-                <div class="col-md-4"><div class="metric-box"><strong>&lt; 0.1</strong><span>CLS target</span></div></div>
-                <div class="col-md-4"><div class="metric-box"><strong>&lt; 200ms</strong><span>Ad request target</span></div></div>
+                <div class="col-6 col-md-3"><div class="metric-box"><strong>&lt; 0.1</strong><span>CLS — Ad Prevention</span></div></div>
+                <div class="col-6 col-md-3"><div class="metric-box"><strong>&lt; 100ms</strong><span>Lazy Loading</span></div></div>
+                <div class="col-6 col-md-3"><div class="metric-box"><strong>Async</strong><span>Non-blocking load</span></div></div>
+                <div class="col-6 col-md-3"><div class="metric-box"><strong>90+</strong><span>Mobile Optimized</span></div></div>
             </div>
-            <ul class="text-white-muted small mt-3 mb-0">
-                <li>Reserve ad slot dimensions before loading ads.</li>
-                <li>Lazy load below-the-fold placements.</li>
-                <li>Avoid placing too many units above the fold.</li>
-            </ul>
         </div>
 
+        {{-- 9. Troubleshooting --}}
         <div class="ad-card">
             <h5 class="mb-3"><i class="bi bi-tools me-2"></i>Troubleshooting</h5>
-            <div class="trouble danger"><strong>Ads Not Showing</strong><span>Check GAM status, targeting, and network approval.</span></div>
-            <div class="trouble warning"><strong>Revenue Discrepancy</strong><span>Allow reporting delay and compare with GAM timezone.</span></div>
-            <div class="trouble info"><strong>Slow Page Load</strong><span>Enable lazy loading and reduce above-the-fold slots.</span></div>
+            <div class="trouble danger"><strong>Ads Not Showing</strong><span>Check the browser console for errors, verify the CDN script loads, and confirm ad units do not have <code>display:none</code>.</span></div>
+            <div class="trouble warning"><strong>Wrong Placements</strong><span>Verify the ad unit <code>data-unit</code> attributes match exactly (case-sensitive).</span></div>
+            <div class="trouble info"><strong>Slow Page Load</strong><span>Confirm the CDN script tag is <code>async</code> and enable lazy loading on below-the-fold units.</span></div>
+        </div>
+
+        <div class="ad-footer">
+            Need help? <a href="mailto:support@revenueexchangeworld.com">support@revenueexchangeworld.com</a>
+            &middot; <a href="#">Blog &amp; Tutorial</a>
         </div>
     </div>
 
     <style>
         .ad-tags-page {
-            max-width: 880px;
+            max-width: 900px;
             margin: 0 auto;
         }
 
         .ad-card {
-            background: #151515;
+            background: var(--card-bg);
             border: 1px solid #2a2a2a;
             border-radius: 12px;
             padding: 20px;
             margin-bottom: 18px;
+        }
+
+        .badge-required {
+            background: rgba(230, 184, 68, 0.18);
+            border: 1px solid rgba(230, 184, 68, 0.40);
+            color: var(--rew-gold-light);
+        }
+
+        .badge-soft,
+        .badge-required {
+            font-size: 11px;
+            font-weight: 600;
+            vertical-align: middle;
+        }
+
+        .badge-soft {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #d7d7d7;
         }
 
         .code-box {
@@ -186,41 +283,94 @@ CODE;
             color: #23d18b;
             margin: 0;
             padding: 14px;
+            font-size: 12.5px;
             white-space: pre-wrap;
+            word-break: break-word;
         }
 
-        .placement-note {
-            background: rgba(35, 209, 139, 0.12);
-            border: 1px solid rgba(35, 209, 139, 0.22);
+        .loader-toggle {
+            display: inline-flex;
+            background: #0f0f10;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .toggle-btn {
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            color: #cfcfcf;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 14px;
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(135deg, var(--rew-gold), var(--rew-gold-dark));
+            color: #000;
+        }
+
+        .placement-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 22px;
+            color: #b6b6b6;
+            font-size: 12.5px;
+        }
+
+        .placement-meta code {
+            color: #f0c462;
+        }
+
+        .tip-box {
+            background: rgba(35, 209, 139, 0.10);
+            border: 1px solid rgba(35, 209, 139, 0.24);
             border-radius: 8px;
             color: #b7f7d5;
             font-size: 13px;
             padding: 10px 12px;
         }
 
+        .api-note {
+            background: rgba(230, 184, 68, 0.08);
+            border: 1px solid rgba(230, 184, 68, 0.22);
+            border-radius: 8px;
+            color: #e8dcb6;
+            font-size: 13px;
+            padding: 12px 14px;
+        }
+
         .guide-step {
             display: flex;
             gap: 12px;
             padding: 10px 0;
+            border-bottom: 1px solid #202020;
+        }
+
+        .guide-step:last-child {
+            border-bottom: none;
         }
 
         .guide-step span {
             align-items: center;
-            background: #2a2a2a;
+            background: linear-gradient(135deg, var(--rew-gold), var(--rew-gold-dark));
             border-radius: 50%;
+            color: #000;
             display: flex;
             flex: 0 0 26px;
+            font-weight: 700;
             height: 26px;
             justify-content: center;
             width: 26px;
         }
 
-        .guide-step p,
-        .trouble span,
-        .metric-box span {
+        .guide-step p {
             color: #aaa;
             display: block;
-            margin: 0;
+            margin: 2px 0 0;
+            font-size: 13px;
         }
 
         .target-box,
@@ -230,6 +380,26 @@ CODE;
             border-radius: 8px;
             padding: 14px;
             text-align: center;
+            height: 100%;
+        }
+
+        .target-box span,
+        .metric-box span {
+            color: #8f8f8f;
+            display: block;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .target-box strong,
+        .metric-box strong {
+            color: #fff;
+            font-size: 15px;
+        }
+
+        .metric-box strong {
+            color: var(--rew-gold);
+            font-size: 20px;
         }
 
         .trouble {
@@ -238,40 +408,75 @@ CODE;
             padding: 12px;
         }
 
-        .trouble.danger {
-            background: rgba(220, 53, 69, 0.14);
-            border: 1px solid rgba(220, 53, 69, 0.28);
+        .trouble strong {
+            display: block;
+            margin-bottom: 2px;
         }
 
-        .trouble.warning {
-            background: rgba(255, 193, 7, 0.14);
-            border: 1px solid rgba(255, 193, 7, 0.28);
+        .trouble span,
+        .metric-box span {
+            color: #c9c9c9;
+            display: block;
+            font-size: 13px;
         }
 
-        .trouble.info {
-            background: rgba(13, 110, 253, 0.14);
-            border: 1px solid rgba(13, 110, 253, 0.28);
+        .trouble.danger { background: rgba(220, 53, 69, 0.14); border: 1px solid rgba(220, 53, 69, 0.28); }
+        .trouble.warning { background: rgba(255, 193, 7, 0.12); border: 1px solid rgba(255, 193, 7, 0.26); }
+        .trouble.info { background: rgba(78, 161, 255, 0.12); border: 1px solid rgba(78, 161, 255, 0.26); }
+
+        .ad-footer {
+            color: #9a9a9a;
+            font-size: 13px;
+            padding: 18px 0 6px;
+            text-align: center;
         }
+
+        code { color: #f0c462; }
     </style>
 
     <script>
+        // Copy buttons
         document.querySelectorAll('.copy-code').forEach(function (button) {
             button.addEventListener('click', function () {
                 const target = document.getElementById(button.dataset.copyTarget);
-
-                if (! target) {
-                    return;
-                }
-
+                if (! target) { return; }
                 navigator.clipboard.writeText(target.innerText).then(function () {
-                    const originalText = button.innerHTML;
+                    const original = button.innerHTML;
                     button.innerHTML = '<i class="bi bi-check2 me-1"></i>Copied';
-
-                    setTimeout(function () {
-                        button.innerHTML = originalText;
-                    }, 1500);
+                    setTimeout(function () { button.innerHTML = original; }, 1400);
                 });
             });
+        });
+
+        // Loader WP/HTML toggle
+        document.querySelectorAll('.toggle-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.loader-pane').forEach(function (pane) {
+                    pane.classList.toggle('d-none', pane.dataset.loaderPane !== btn.dataset.loader);
+                });
+                // keep the visible loader pane as the copy target
+                const visible = document.querySelector('.loader-pane:not(.d-none) code');
+                document.getElementById('loaderCopyBtn')?.setAttribute('data-copy-target', visible.id);
+            });
+        });
+
+        // Fill network/site/seller placeholders from the selected site
+        const select = document.getElementById('siteSelect');
+        select?.addEventListener('change', function () {
+            const opt = select.options[select.selectedIndex];
+            const net = opt.dataset.network || 'REW_NETWORK_ID';
+            const site = opt.dataset.site || 'REW_SITE';
+            const seller = opt.dataset.seller || 'REW_SELLER_ID';
+
+            document.querySelectorAll('code').forEach(function (code) {
+                code.innerHTML = code.innerHTML
+                    .replaceAll('REW_NETWORK_ID', net)
+                    .replaceAll('REW_SITE', site)
+                    .replaceAll('REW_SELLER_ID', seller);
+            });
+            document.querySelectorAll('.select-hint').forEach(el => el.remove());
         });
     </script>
 @endsection

@@ -14,13 +14,26 @@ use Illuminate\View\View;
 
 class PublisherController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $publishers = Publisher::with('user')
-            ->latest()
-            ->paginate(10);
+        $search = $request->string('search')->trim()->toString();
 
-        return view('publishers.index', compact('publishers'));
+        $publishers = Publisher::with('user')
+            ->when($search, function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('company_name', 'like', "%{$search}%")
+                        ->orWhere('phone_number', 'like', "%{$search}%")
+                        ->orWhere('network_id', 'like', "%{$search}%")
+                        ->orWhereHas('user', function ($query) use ($search): void {
+                            $query->where('email', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('publishers.index', compact('publishers', 'search'));
     }
 
     public function store(Request $request): RedirectResponse

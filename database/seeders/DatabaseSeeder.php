@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            UserSeeder::class, // এখানে আপনার সিডারটি যুক্ত করুন
+            PublisherSeeder::class,
         ]);
     }
 }

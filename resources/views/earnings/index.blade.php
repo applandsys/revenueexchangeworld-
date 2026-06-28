@@ -175,10 +175,10 @@
         }
 
         .manager-pill {
-            background: rgba(13, 110, 253, 0.18);
-            border: 1px solid rgba(13, 110, 253, 0.24);
+            background: rgba(212, 175, 55, 0.16);
+            border: 1px solid rgba(212, 175, 55, 0.28);
             border-radius: 6px;
-            color: #4ea1ff;
+            color: var(--rew-gold-light);
             font-size: 12px;
             padding: 4px 8px;
         }
